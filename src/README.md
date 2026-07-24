@@ -1,58 +1,209 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# coachtech フリマアプリ
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+coachtech模擬案件のフリマアプリです。
 
-## About Laravel
+## 使用技術（実行環境）
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.4
+- Laravel 13
+- MySQL 8.0.26
+- Nginx 1.21.1
+- Docker / Docker Compose
+- Vite
+- Alpine.js
+- Pest
+- Mailhog
+- Stripe Checkout
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## ER図
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+diagrams.net（draw.io）で以下のファイルを開いてください。
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```text
+docs/er-diagram.drawio
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## 環境構築
 
-## Contributing
+### 1. リポジトリを取得
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+git clone <リポジトリURL>
+cd furima-app
+```
 
-## Code of Conduct
+### 2. Dockerを起動
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+docker compose up -d --build
+```
 
-## Security Vulnerabilities
+アプリケーションは以下で確認できます。
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```text
+http://localhost:81
+```
 
-## License
+### 3. PHPパッケージをインストール
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+docker compose exec -w /var/www php composer install
+```
+
+### 4. 環境変数を設定
+
+```bash
+cp src/.env.example src/.env
+```
+
+`src/.env` をDocker環境に合わせて設定してください。
+
+```env
+APP_URL=http://localhost:81
+
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=laravel_db
+DB_USERNAME=laravel_user
+DB_PASSWORD=laravel_pass
+
+MAIL_MAILER=smtp
+MAIL_HOST=mailhog
+MAIL_PORT=1025
+MAIL_USERNAME=null
+MAIL_PASSWORD=null
+
+STRIPE_KEY=
+STRIPE_SECRET=
+```
+
+Stripeを使用する場合は、Stripeダッシュボードのテスト環境で取得したキーを設定してください。
+
+```env
+STRIPE_KEY=pk_test_...
+STRIPE_SECRET=sk_test_...
+```
+
+本番キー `pk_live_...` / `sk_live_...` は使用しないでください。
+
+### 5. アプリケーションキーを作成
+
+```bash
+docker compose exec -w /var/www php php artisan key:generate
+```
+
+### 6. マイグレーションを実行
+
+```bash
+docker compose exec -w /var/www php php artisan migrate
+```
+
+### 7. Seederを実行
+
+```bash
+docker compose exec -w /var/www php php artisan db:seed
+```
+
+カテゴリ14件と初期商品データが登録されます。
+
+### 8. storageリンクを作成
+
+プロフィール画像・商品画像を表示するために、storageリンクを作成してください。
+
+```bash
+docker compose exec -w /var/www php php artisan storage:link
+```
+
+### 9. Nodeパッケージをインストール
+
+`src` ディレクトリで実行してください。
+
+```bash
+cd src
+npm install
+```
+
+### 10. Viteを起動
+
+開発時は以下を実行します。
+
+```bash
+npm run dev
+```
+
+提出前や本番確認用にビルドする場合は以下を実行します。
+
+```bash
+npm run build
+```
+
+## Mailhog
+
+メール認証の確認にはMailhogを使用します。
+
+```text
+http://localhost:8025
+```
+
+会員登録後、認証メールがMailhogに届きます。
+
+## Stripe
+
+購入機能ではStripe Checkoutを使用します。
+
+- カード支払い
+- コンビニ支払い
+
+`.env` にStripeのテストキーを設定してください。
+
+```env
+STRIPE_KEY=pk_test_...
+STRIPE_SECRET=sk_test_...
+```
+
+環境変数を変更した後は設定キャッシュをクリアしてください。
+
+```bash
+docker compose exec -w /var/www php php artisan config:clear
+```
+
+カード支払いの確認にはStripeのテストカードを使用できます。
+
+```text
+カード番号: 4242 4242 4242 4242
+有効期限: 任意の未来日
+CVC: 任意の3桁
+```
+
+テスト環境のため、実際の請求は発生しません。
+
+## テスト実行
+
+```bash
+docker compose exec -w /var/www php php artisan test
+```
+
+またはComposer経由で実行できます。
+
+```bash
+docker compose exec -w /var/www php composer test
+```
+
+## 主要URL
+
+| 画面 | URL |
+| --- | --- |
+| 商品一覧 | `http://localhost:81/` |
+| 会員登録 | `http://localhost:81/register` |
+| ログイン | `http://localhost:81/login` |
+| マイページ | `http://localhost:81/mypage` |
+| 商品出品 | `http://localhost:81/sell` |
+| Mailhog | `http://localhost:8025` |
+
+## 補足
+
+- `laravel-lang` は使用していません。
+- バリデーションメッセージは `lang/ja/validation.php` で管理しています。
+- `.env` はGit管理に含めないでください。
+- Stripeキーは必ずテストキーを使用してください。
