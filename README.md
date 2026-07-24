@@ -17,11 +17,8 @@ coachtech模擬案件のフリマアプリです。
 
 ## ER図
 
-diagrams.net（draw.io）で以下のファイルを開いてください。
 
-```text
-docs/er-diagram.drawio
-```
+![ER図](src/image/er-diagram.png)
 
 ## 環境構築
 
